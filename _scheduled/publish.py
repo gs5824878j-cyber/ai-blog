@@ -10,6 +10,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from favicon import apply as apply_favicon
+from feedback import render_feedback, STYLE as FEEDBACK_STYLE
 
 
 def migrated_service_url(value):
@@ -193,7 +194,7 @@ def render_pages(root, source):
 </style>"""
     head, body = source.split('</head>', 1)
     head = re.sub(r'<link[^>]+rel="canonical"[^>]*>', '', head)
-    head += css
+    head += css + FEEDBACK_STYLE
     shell = body[:body.index('<main')]
     footer = re.search(r'<footer>.*?</footer>', body, re.S)[0]
     sitemap_urls = [BASE_URL]
@@ -215,6 +216,10 @@ def render_pages(root, source):
             content += '<section class="related-articles" aria-labelledby="' + section_id + '"><h2 id="' + section_id + '">' + escape(series.get('title', '関連記事')) + '</h2><ul class="related-list">'
             content += ''.join('<li><a class="related-link" href="' + target + '.html"><span class="related-title">' + escape(titles[target]) + '</span></a></li>' for target in destinations)
             content += '</ul></section>'
+        number = re.search(r'記事\s+(\d+)', summary)[1]
+        content = render_feedback(content, number, title)
+        if id == 'article-contact' and 'article-keep-blogging' in ids:
+            content += '<section class="related-articles" aria-label="その後のブログ運営"><h2>その後のブログ運営</h2><p><a href="article-keep-blogging.html">' + escape(titles['article-keep-blogging']) + '</a></p></section>'
         heading = summary[:summary.index('<span class="post-toggle">')]
         heading = re.sub(r'<span class="post-title">(.*?)</span>', r'<h1 class="post-title">\1</h1>', heading, flags=re.S)
         page_head = re.sub(r'<title>.*?</title>', '<title>' + escape(page_title) + '</title>', head, flags=re.S)

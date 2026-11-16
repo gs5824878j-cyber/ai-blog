@@ -97,5 +97,11 @@
     "publish_at": "2026-11-06T09:00:00+09:00",
     "html": "article27.html",
     "assets": []
+  },
+  {
+    "id": "article-keep-blogging",
+    "publish_at": "2026-11-16T14:00:00+09:00",
+    "html": "article28.html",
+    "assets": []
   }
 ]
